@@ -4,7 +4,7 @@ export function ProofStrip() {
   return (
     <section
       id="proof"
-      aria-label="Key verified highlights"
+      aria-label="Key highlights"
       className="border-y border-[var(--line)] bg-[var(--surface-subtle)]"
     >
       <div className="container-noir grid divide-y divide-[var(--line)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
@@ -21,19 +21,19 @@ export function ProofStrip() {
 
         <div className="py-7 sm:px-8">
           <p className="font-display text-[2.6rem] leading-none tracking-[-0.04em] tabular-nums text-[var(--ink)]">
-            296<span className="text-[var(--accent)]">/296</span>
+            03
           </p>
           <p className="mt-2 text-xs text-[var(--muted)]">
-            AI-NIDS C++17 unit checks passing (0 failed)
+            Featured projects on GitHub (AI-NIDS, HostelHub, Smart Banking)
           </p>
         </div>
 
         <div className="py-7 sm:pl-8">
           <p className="font-display text-[2.6rem] leading-none tracking-[-0.04em] tabular-nums text-[var(--ink)]">
-            289<span className="text-[var(--accent)]">/292</span>
+            {PROFILE.education.graduationYear}
           </p>
           <p className="mt-2 text-xs text-[var(--muted)]">
-            HostelHub AI Secure pytest suite (3 known-limit xfail)
+            BTech CSE · JIIT Noida ({PROFILE.availability})
           </p>
         </div>
       </div>
