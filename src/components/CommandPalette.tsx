@@ -6,20 +6,27 @@ import {
   FolderGit2,
   Moon,
   Search,
+  Shield,
+  Sparkles,
   Sun,
   Terminal,
+  UserPlus,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { NAV_ITEMS, PROFILE } from '../data/profile'
 import { PROJECTS } from '../data/projects'
 import type { ThemeMode } from '../hooks/useTheme'
+import { downloadVCard } from '../utils/vcard'
+import { useToast } from '../hooks/useToast'
 
 interface CommandPaletteProps {
   open: boolean
   onClose: () => void
   theme: ThemeMode
   onToggleTheme: () => void
+  onOpenBrief: () => void
+  onToggleMode: () => void
 }
 
 interface PaletteAction {
@@ -32,12 +39,20 @@ interface PaletteAction {
   perform: () => void
 }
 
-export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandPaletteProps) {
+export function CommandPalette({
+  open,
+  onClose,
+  theme,
+  onToggleTheme,
+  onOpenBrief,
+  onToggleMode,
+}: CommandPaletteProps) {
   const [query, setQuery] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
   const location = useLocation()
+  const { showToast } = useToast()
 
   const handleClose = useCallback(() => {
     setQuery('')
@@ -58,6 +73,82 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
   )
 
   const actions = useMemo<PaletteAction[]>(() => {
+    const quick: PaletteAction[] = [
+      {
+        id: 'brief',
+        group: 'Highlight',
+        label: 'Open 30-Second Recruiter Brief',
+        subtitle: 'Instant summary, KPIs, vCard & resume (Shortcut: B)',
+        icon: Sparkles,
+        perform: () => {
+          handleClose()
+          onOpenBrief()
+        },
+      },
+      {
+        id: 'security-lab',
+        group: 'Highlight',
+        label: 'Open Interactive AI Security Lab',
+        subtitle: 'Test prompt-injection guardrails & PII redaction',
+        icon: Shield,
+        perform: () => goToSection('security-lab'),
+      },
+      {
+        id: 'vcard',
+        group: 'Actions',
+        label: 'Save Contact Card (.vcf)',
+        subtitle: 'Add Ronak Thakur directly to your phone contacts',
+        icon: UserPlus,
+        perform: () => {
+          downloadVCard()
+          showToast('Saved Ronak_Thakur.vcf contact card')
+          handleClose()
+        },
+      },
+      {
+        id: 'mode',
+        group: 'Actions',
+        label: 'Toggle Recruiter / Engineer View',
+        subtitle: 'Switch between overview and module-path depth (Shortcut: M)',
+        icon: Compass,
+        perform: () => {
+          onToggleMode()
+          handleClose()
+        },
+      },
+      {
+        id: 'terminal',
+        group: 'Actions',
+        label: 'Open Interactive Terminal',
+        subtitle: 'Run commands like skills, projects, leetcode',
+        icon: Terminal,
+        perform: () => goToSection('terminal'),
+      },
+      {
+        id: 'theme',
+        group: 'Actions',
+        label: theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode',
+        subtitle: 'Persists in localStorage (Shortcut: T)',
+        icon: theme === 'light' ? Moon : Sun,
+        perform: () => {
+          onToggleTheme()
+          handleClose()
+        },
+      },
+      {
+        id: 'resume',
+        group: 'Actions',
+        label: 'View Resume PDF',
+        subtitle: PROFILE.resumeFileName,
+        icon: FileText,
+        external: true,
+        perform: () => {
+          window.open(PROFILE.resumePdfPath, '_blank', 'noopener,noreferrer')
+          handleClose()
+        },
+      },
+    ]
+
     const sections: PaletteAction[] = NAV_ITEMS.map((item) => ({
       id: `nav-${item.id}`,
       group: 'Navigation',
@@ -79,38 +170,7 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
       },
     }))
 
-    const quick: PaletteAction[] = [
-      {
-        id: 'terminal',
-        group: 'Actions',
-        label: 'Open Interactive Terminal',
-        subtitle: 'Run commands like skills, projects, leetcode',
-        icon: Terminal,
-        perform: () => goToSection('terminal'),
-      },
-      {
-        id: 'theme',
-        group: 'Actions',
-        label: theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode',
-        subtitle: 'Persists in localStorage',
-        icon: theme === 'light' ? Moon : Sun,
-        perform: () => {
-          onToggleTheme()
-          handleClose()
-        },
-      },
-      {
-        id: 'resume',
-        group: 'Actions',
-        label: 'View Resume PDF',
-        subtitle: PROFILE.resumeFileName,
-        icon: FileText,
-        external: true,
-        perform: () => {
-          window.open(PROFILE.resumePdfPath, '_blank', 'noopener,noreferrer')
-          handleClose()
-        },
-      },
+    const profiles: PaletteAction[] = [
       {
         id: 'ext-github',
         group: 'Profiles',
@@ -149,8 +209,8 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
       },
     ]
 
-    return [...sections, ...projects, ...quick]
-  }, [theme, goToSection, navigate, handleClose, onToggleTheme])
+    return [...quick, ...sections, ...projects, ...profiles]
+  }, [theme, goToSection, navigate, handleClose, onToggleTheme, onOpenBrief, onToggleMode, showToast])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -225,7 +285,7 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
                   setQuery(e.target.value)
                   setSelectedIndex(0)
                 }}
-                placeholder="Jump to a section, project, or profile..."
+                placeholder="Jump to Security Lab, Recruiter Brief, projects..."
                 className="w-full bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none"
               />
               <kbd className="rounded-md border border-[var(--line)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-muted)]">
@@ -275,8 +335,8 @@ export function CommandPalette({ open, onClose, theme, onToggleTheme }: CommandP
             </div>
 
             <div className="flex items-center justify-between border-t border-[var(--line)] bg-[var(--surface-subtle)]/60 px-4 py-2 font-mono text-[11px] text-[var(--ink-muted)]">
-              <span>↑↓ navigate · ↵ select</span>
-              <span>Ronak Thakur Portfolio</span>
+              <span>↑↓ navigate · ↵ select · ? shortcuts</span>
+              <span>Ronak Thakur</span>
             </div>
           </motion.div>
         </motion.div>

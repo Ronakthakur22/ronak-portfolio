@@ -1,21 +1,33 @@
 import { motion } from 'framer-motion'
-import { ArrowUpRight, FolderGit2, RefreshCw } from 'lucide-react'
+import { ArrowUpRight, FolderGit2, LayoutGrid, RefreshCw, Table2 } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ProjectCard } from '../components/ProjectCard'
 import { SectionHeading } from '../components/SectionHeading'
 import { PROFILE } from '../data/profile'
 import { PROJECT_FILTERS, PROJECTS, type ProjectCategory } from '../data/projects'
 import { useGitHubRepos } from '../hooks/useGitHubRepos'
+import type { PortfolioMode } from '../hooks/usePortfolioMode'
 import { EASE_PREMIUM, VIEWPORT_ONCE } from '../styles/motion'
 
-export function ProjectsSection() {
+interface ProjectsSectionProps {
+  mode?: PortfolioMode
+}
+
+export function ProjectsSection({ mode = 'recruiter' }: ProjectsSectionProps) {
   const [activeFilter, setActiveFilter] = useState<'All' | ProjectCategory>('All')
+  const [viewMode, setViewMode] = useState<'cards' | 'compare'>('cards')
   const { repos, source, loading } = useGitHubRepos()
 
   const filteredProjects =
     activeFilter === 'All'
       ? PROJECTS
       : PROJECTS.filter((p) => p.categories.includes(activeFilter))
+
+  const getCount = (filter: 'All' | ProjectCategory) =>
+    filter === 'All'
+      ? PROJECTS.length
+      : PROJECTS.filter((p) => p.categories.includes(filter)).length
 
   return (
     <section id="projects" className="section-divider py-24 sm:py-28">
@@ -25,52 +37,161 @@ export function ProjectsSection() {
             index="03"
             eyebrow="Featured Projects"
             title="Things I've Built."
-            description="Sourced directly from my public GitHub repositories — including verified test outcomes, system architecture, and honest known limitations."
+            description="Sourced directly from my public GitHub repositories — including verified test outcomes, interactive flow replay, architecture, and honest known limitations."
           />
 
-          {/* Interactive Project Explorer filter */}
-          <div
-            role="tablist"
-            aria-label="Filter projects by domain"
-            className="flex w-fit max-w-full shrink-0 flex-wrap gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-1 sm:flex-nowrap sm:rounded-full"
-          >
-            {PROJECT_FILTERS.map((filter) => {
-              const isActive = activeFilter === filter
-              return (
-                <button
-                  key={filter}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveFilter(filter)}
-                  className={`relative rounded-xl px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors sm:rounded-full sm:px-3.5 ${
-                    isActive
-                      ? 'text-[var(--bg)]'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="projectFilterPill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 -z-0 rounded-xl bg-[var(--ink)] sm:rounded-full"
-                    />
-                  )}
-                  <span className="relative z-10">{filter}</span>
-                </button>
-              )
-            })}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Domain Filter Bar with Counts */}
+            <div
+              role="tablist"
+              aria-label="Filter projects by domain"
+              className="flex w-fit max-w-full shrink-0 flex-wrap gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-1 sm:flex-nowrap sm:rounded-full"
+            >
+              {PROJECT_FILTERS.map((filter) => {
+                const isActive = activeFilter === filter
+                return (
+                  <button
+                    key={filter}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveFilter(filter)}
+                    className={`relative inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors sm:rounded-full sm:px-3 ${
+                      isActive
+                        ? 'text-[var(--bg)]'
+                        : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="projectFilterPill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        className="absolute inset-0 -z-0 rounded-xl bg-[var(--ink)] sm:rounded-full"
+                      />
+                    )}
+                    <span className="relative z-10">{filter}</span>
+                    <span
+                      className={`relative z-10 font-mono text-[10px] ${
+                        isActive ? 'opacity-75' : 'text-[var(--ink-muted)]'
+                      }`}
+                    >
+                      {getCount(filter)}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Cards vs Side-by-Side Comparison Matrix Toggle */}
+            <div
+              aria-label="Project view mode"
+              className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] p-1"
+            >
+              <button
+                type="button"
+                onClick={() => setViewMode('cards')}
+                aria-label="Card view"
+                title="Card view"
+                className={`inline-flex h-7 w-8 items-center justify-center rounded-full transition-colors ${
+                  viewMode === 'cards'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('compare')}
+                aria-label="Compare table view"
+                title="Compare projects side by side"
+                className={`inline-flex h-7 w-8 items-center justify-center rounded-full transition-colors ${
+                  viewMode === 'compare'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <Table2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Project Cards Grid */}
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
-          {filteredProjects.map((project, idx) => (
-            <ProjectCard key={project.slug} project={project} index={idx} />
-          ))}
-        </div>
+        {/* Project Cards OR Comparison Matrix */}
+        {viewMode === 'cards' ? (
+          <div className="mt-12 grid gap-6 lg:grid-cols-2">
+            {filteredProjects.map((project, idx) => (
+              <ProjectCard key={project.slug} project={project} index={idx} mode={mode} />
+            ))}
+          </div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="surface-card mt-12 overflow-x-auto rounded-3xl"
+          >
+            <table className="w-full min-w-[680px] text-left text-sm">
+              <thead className="border-b border-[var(--line)] bg-[var(--surface-subtle)]/75 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+                <tr>
+                  <th className="px-6 py-4">Project</th>
+                  <th className="px-4 py-4">Primary Stack</th>
+                  <th className="px-4 py-4">Verified Proof</th>
+                  <th className="px-4 py-4">Status</th>
+                  <th className="px-6 py-4 text-right">Links</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--line)]">
+                {filteredProjects.map((project) => (
+                  <tr
+                    key={project.slug}
+                    className="transition-colors hover:bg-[var(--surface-subtle)]/50"
+                  >
+                    <td className="px-6 py-5">
+                      <Link
+                        to={`/projects/${project.slug}`}
+                        className="font-bold text-[var(--ink)] hover:text-[var(--accent)]"
+                      >
+                        {project.shortTitle}
+                      </Link>
+                      <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                        {project.categoryLabel}
+                      </p>
+                    </td>
+                    <td className="px-4 py-5 font-mono text-xs text-[var(--ink-secondary)]">
+                      {project.techStack.slice(0, 4).join(', ')}
+                    </td>
+                    <td className="px-4 py-5 font-mono text-xs text-[var(--ink-secondary)]">
+                      {project.metrics ? `${project.metrics[0].value} (${project.metrics[0].label})` : 'Deployed on Vercel'}
+                    </td>
+                    <td className="px-4 py-5 whitespace-nowrap">
+                      <span className="inline-block rounded-full border border-[var(--line)] bg-[var(--surface-subtle)] px-2.5 py-0.5 font-mono text-[10.5px] whitespace-nowrap text-[var(--ink-muted)]">
+                        {project.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-5 text-right whitespace-nowrap">
+                      <Link
+                        to={`/projects/${project.slug}`}
+                        className="mr-3 text-xs font-semibold text-[var(--accent)] hover:underline"
+                      >
+                        Details
+                      </Link>
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                      >
+                        GitHub ↗
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </motion.div>
+        )}
 
-        {/* Optional live GitHub repository index */}
+        {/* Public GitHub repository strip */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}

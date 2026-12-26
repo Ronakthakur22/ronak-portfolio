@@ -1,10 +1,12 @@
 import { motion } from 'framer-motion'
-import { Check, Copy, Mail, MapPin, Phone, Send } from 'lucide-react'
+import { Check, Copy, Mail, MapPin, Phone, Send, UserPlus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { GitHubIcon, LeetCodeIcon, LinkedInIcon } from '../components/BrandIcons'
 import { SectionHeading } from '../components/SectionHeading'
+import { useToast } from '../hooks/useToast'
 import { PROFILE } from '../data/profile'
 import { EASE_PREMIUM, VIEWPORT_ONCE } from '../styles/motion'
+import { downloadVCard } from '../utils/vcard'
 
 interface FormState {
   name: string
@@ -31,6 +33,7 @@ export function ContactSection() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'mailto' | 'error'>('idle')
   const [feedback, setFeedback] = useState('')
   const [copied, setCopied] = useState(false)
+  const { showToast } = useToast()
 
   const hasConfiguredEmail = PROFILE.contactEmail.trim().length > 0
   const displayedEmail = hasConfiguredEmail
@@ -41,9 +44,20 @@ export function ContactSection() {
     try {
       await navigator.clipboard.writeText(displayedEmail)
       setCopied(true)
+      showToast('Email copied to clipboard')
       window.setTimeout(() => setCopied(false), 2200)
     } catch {
       setCopied(false)
+      showToast('Could not access clipboard', 'info')
+    }
+  }
+
+  const handleCopyPhone = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.phone)
+      showToast('Phone number copied to clipboard')
+    } catch {
+      showToast('Could not access clipboard', 'info')
     }
   }
 
@@ -189,12 +203,22 @@ export function ContactSection() {
                   <Phone className="h-3.5 w-3.5 text-[var(--accent)]" />
                   Phone
                 </span>
-                <a
-                  href={PROFILE.phoneHref}
-                  className="mt-1.5 block font-mono text-sm font-medium text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
-                >
-                  {PROFILE.phone}
-                </a>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <a
+                    href={PROFILE.phoneHref}
+                    className="font-mono text-sm font-medium text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+                  >
+                    {PROFILE.phone}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyPhone}
+                    aria-label="Copy phone number"
+                    className="rounded-md border border-[var(--line)] p-1 text-[var(--ink-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  >
+                    <Copy className="h-3 w-3" />
+                  </button>
+                </div>
               </div>
               <div>
                 <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
@@ -206,8 +230,19 @@ export function ContactSection() {
               </div>
             </motion.div>
 
-            {/* Quick social rows */}
+            {/* Quick social & vCard rows */}
             <div className="mt-5 flex flex-wrap gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  downloadVCard()
+                  showToast('Saved Ronak_Thakur.vcf contact card')
+                }}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--ink)] px-4 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90"
+              >
+                <UserPlus className="h-4 w-4" />
+                <span>Save vCard</span>
+              </button>
               <a
                 href={PROFILE.profiles.linkedin.url}
                 target="_blank"

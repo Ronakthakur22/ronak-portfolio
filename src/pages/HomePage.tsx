@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import type { PortfolioMode } from '../hooks/usePortfolioMode'
 import { AboutSection } from '../sections/AboutSection'
 import { AchievementsSection } from '../sections/AchievementsSection'
 import { ContactSection } from '../sections/ContactSection'
@@ -7,10 +8,16 @@ import { ExperienceSection } from '../sections/ExperienceSection'
 import { HeroSection } from '../sections/HeroSection'
 import { ProjectsSection } from '../sections/ProjectsSection'
 import { ResumeSection } from '../sections/ResumeSection'
+import { SecurityLabSection } from '../sections/SecurityLabSection'
 import { SkillsSection } from '../sections/SkillsSection'
 import { TerminalSection } from '../sections/TerminalSection'
 
-export function HomePage() {
+interface HomePageProps {
+  mode: PortfolioMode
+  onOpenBrief: () => void
+}
+
+export function HomePage({ mode, onOpenBrief }: HomePageProps) {
   const { hash } = useLocation()
 
   useEffect(() => {
@@ -26,10 +33,11 @@ export function HomePage() {
 
   return (
     <main id="main-content">
-      <HeroSection />
+      <HeroSection mode={mode} onOpenBrief={onOpenBrief} />
       <AboutSection />
       <SkillsSection />
-      <ProjectsSection />
+      <ProjectsSection mode={mode} />
+      <SecurityLabSection />
       <TerminalSection />
       <ExperienceSection />
       <AchievementsSection />
