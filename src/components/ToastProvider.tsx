@@ -17,7 +17,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((prev) => [...prev.slice(-2), { id, message, tone }])
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id))
-    }, 2600)
+    }, 2400)
   }, [])
 
   return (
@@ -25,22 +25,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed right-4 bottom-18 left-4 z-[95] flex flex-col items-center gap-2 sm:bottom-6"
+        className="pointer-events-none fixed right-4 bottom-6 left-4 z-[95] flex flex-col items-center gap-2"
       >
         <AnimatePresence>
           {toasts.map((toast) => (
             <motion.div
               key={toast.id}
-              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              initial={{ opacity: 0, y: 12, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.96 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-[var(--line-strong)] bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--bg)] shadow-[var(--shadow-md)]"
+              exit={{ opacity: 0, y: 8, scale: 0.97 }}
+              transition={{ duration: 0.18 }}
+              className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-[var(--line-strong)] bg-[var(--ink)] px-4 py-2 text-xs font-medium text-[var(--bg)] shadow-lg"
             >
               {toast.tone === 'success' ? (
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
               ) : (
-                <Info className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+                <Info className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
               )}
               <span>{toast.message}</span>
             </motion.div>
