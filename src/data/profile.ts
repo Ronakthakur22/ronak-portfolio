@@ -18,7 +18,10 @@ export const PROFILE = {
   heroIntro:
     "I'm a Computer Science Engineering student at JIIT Noida, passionate about software development, problem-solving and exploring the intersection of artificial intelligence and cybersecurity.",
   availability: 'Open to Internship Opportunities',
-  location: 'Noida, India',
+  location: 'Faridabad, India',
+  collegeLocation: 'Noida, India',
+  phone: '+91 97111 07032',
+  phoneHref: 'tel:+919711107032',
   education: {
     degree: 'BTech in Computer Science Engineering',
     shortDegree: 'BTech CSE',

@@ -71,7 +71,10 @@ export function ResumeSection() {
                 </p>
               </div>
               <div className="space-y-0.5 text-xs text-[var(--ink-muted)] sm:text-right">
-                <p>{PROFILE.location}</p>
+                <p>
+                  {PROFILE.location} (College: {PROFILE.collegeLocation})
+                </p>
+                <p className="font-mono">{PROFILE.phone}</p>
                 <p className="font-mono">github.com/{PROFILE.profiles.github.username}</p>
                 <p className="font-mono">
                   {PROFILE.contactEmail || '[Editable: add email in src/data/profile.ts]'}

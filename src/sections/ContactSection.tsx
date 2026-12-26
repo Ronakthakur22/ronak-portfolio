@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Check, Copy, Mail, Send } from 'lucide-react'
+import { Check, Copy, Mail, MapPin, Phone, Send } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { GitHubIcon, LeetCodeIcon, LinkedInIcon } from '../components/BrandIcons'
 import { SectionHeading } from '../components/SectionHeading'
@@ -174,6 +174,36 @@ export function ContactSection() {
                   <code className="text-[var(--ink)]">VITE_CONTACT_EMAIL</code>.
                 </p>
               )}
+            </motion.div>
+
+            {/* Phone & Location Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: 0.45, delay: 0.06, ease: EASE_PREMIUM }}
+              className="surface-card mt-4 grid gap-4 rounded-2xl p-5 sm:grid-cols-2"
+            >
+              <div>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+                  <Phone className="h-3.5 w-3.5 text-[var(--accent)]" />
+                  Phone
+                </span>
+                <a
+                  href={PROFILE.phoneHref}
+                  className="mt-1.5 block font-mono text-sm font-medium text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+                >
+                  {PROFILE.phone}
+                </a>
+              </div>
+              <div>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+                  <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
+                  Location
+                </span>
+                <p className="mt-1.5 text-sm font-medium text-[var(--ink)]">{PROFILE.location}</p>
+                <p className="text-xs text-[var(--ink-muted)]">College: {PROFILE.collegeLocation}</p>
+              </div>
             </motion.div>
 
             {/* Quick social rows */}

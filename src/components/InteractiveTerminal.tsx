@@ -48,7 +48,8 @@ function evaluateCommand(raw: string): Omit<HistoryEntry, 'id' | 'command'> | 'C
       return {
         lines: [
           `${PROFILE.name} — ${PROFILE.education.shortDegree}, ${PROFILE.education.shortInstitution}`,
-          `Graduation: ${PROFILE.education.graduationYear} · Location: ${PROFILE.location}`,
+          `Graduation: ${PROFILE.education.graduationYear} · Lives in: ${PROFILE.location} (College: ${PROFILE.collegeLocation})`,
+          `Phone     : ${PROFILE.phone} · Email: ${PROFILE.contactEmail}`,
           'Direction : Software Development, Cybersecurity & AI Security',
           `Status    : ${PROFILE.availability}`,
         ],
