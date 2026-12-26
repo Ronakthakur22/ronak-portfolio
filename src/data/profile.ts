@@ -48,10 +48,10 @@ export const PROFILE = {
   siteUrl: import.meta.env.VITE_SITE_URL ?? 'https://ronakthakur.vercel.app',
 
   /** Drop your headshot at /public/profile.jpg to automatically display it in the hero. */
-  photoPath: '/profile.jpg',
+  photoPath: `${import.meta.env.BASE_URL}profile.jpg`,
 
   /** Replace /public/resume/Ronak_Thakur_Resume.pdf with your final resume PDF. */
-  resumePdfPath: '/resume/Ronak_Thakur_Resume.pdf',
+  resumePdfPath: `${import.meta.env.BASE_URL}resume/Ronak_Thakur_Resume.pdf`,
   resumeFileName: 'Ronak_Thakur_Resume.pdf',
 
   profiles: {
