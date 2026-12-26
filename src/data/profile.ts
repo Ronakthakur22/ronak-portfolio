@@ -45,7 +45,7 @@ export const PROFILE = {
   contactEmail: import.meta.env.VITE_CONTACT_EMAIL || 'ronakthakur2245@gmail.com',
   contactEmailDisplayPlaceholder: 'ronakthakur2245@gmail.com',
   contactEndpoint: import.meta.env.VITE_CONTACT_ENDPOINT ?? '',
-  siteUrl: import.meta.env.VITE_SITE_URL ?? 'https://ronakthakur.vercel.app',
+  siteUrl: import.meta.env.VITE_SITE_URL ?? 'https://ronakthakur22.github.io/ronak-portfolio',
 
   /** Drop your headshot at /public/profile.jpg to automatically display it in the hero. */
   photoPath: `${import.meta.env.BASE_URL}profile.jpg`,
