@@ -35,7 +35,7 @@ export function HeroSection({ theme }: HeroSectionProps) {
 
           <div className="relative z-20 mt-4 sm:mt-5">
             <p className="mono-label mb-2 inline-block rounded-full bg-[var(--badge-bg)] px-3 py-0.5 text-[var(--ink-secondary)]">
-              BTECH CSE · {PROFILE.education.shortInstitution} · {PROFILE.education.graduationYear}
+              BTECH CSE · {PROFILE.education.shortInstitution} · {PROFILE.education.batch}
             </p>
             <h1 className="serif-title text-[clamp(3.3rem,8.5vw,7.4rem)] leading-[0.94] tracking-[-0.045em] text-[var(--ink)]">
               Ronak <em className="font-normal italic">Thakur</em>

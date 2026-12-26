@@ -33,7 +33,7 @@ export function ProofStrip() {
             {PROFILE.education.graduationYear}
           </p>
           <p className="mt-2 text-xs text-[var(--muted)]">
-            BTech CSE · JIIT Noida ({PROFILE.availability})
+            BTech CSE ({PROFILE.education.batch}) · JIIT Noida
           </p>
         </div>
       </div>

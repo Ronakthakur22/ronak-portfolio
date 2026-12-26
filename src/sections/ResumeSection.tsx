@@ -19,7 +19,7 @@ export function ResumeSection() {
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
               Concise single-page summary covering education ({PROFILE.education.shortDegree},{' '}
-              {PROFILE.education.shortInstitution}, {PROFILE.education.graduationYear}), verified
+              {PROFILE.education.shortInstitution}, {PROFILE.education.batch}), verified
               projects, technical stack, and LeetCode problem solving.
             </p>
             <p className="mono-label mt-3 text-[var(--muted)]">

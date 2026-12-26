@@ -28,7 +28,8 @@ export const PROFILE = {
     institution: 'Jaypee Institute of Information Technology (JIIT), Noida',
     shortInstitution: 'JIIT Noida',
     graduationYear: '2029',
-    period: '2026–Present',
+    batch: '2025–2029',
+    period: '2025–Present',
   },
   interests: [
     'Artificial Intelligence Security',

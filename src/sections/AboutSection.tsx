@@ -27,7 +27,7 @@ export function AboutSection({ theme }: AboutSectionProps) {
                 <strong className="font-semibold text-[var(--ink)]">
                   Jaypee Institute of Information Technology (JIIT), Noida
                 </strong>{' '}
-                (Class of {PROFILE.education.graduationYear}), based in {PROFILE.location}.
+                ({PROFILE.education.batch} batch), based in {PROFILE.location}.
               </p>
               <p>
                 I focus on strong computer science fundamentals — C++, C, Python, data structures,
@@ -44,9 +44,9 @@ export function AboutSection({ theme }: AboutSectionProps) {
                 </dd>
               </div>
               <div>
-                <dt className="mono-label text-[var(--muted)]">Graduation</dt>
+                <dt className="mono-label text-[var(--muted)]">Batch</dt>
                 <dd className="mt-1 text-sm font-medium text-[var(--ink)]">
-                  {PROFILE.education.graduationYear} ({PROFILE.education.period})
+                  {PROFILE.education.batch}
                 </dd>
               </div>
               <div>
