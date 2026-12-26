@@ -67,15 +67,19 @@ export function HeroVisual() {
 
       {/* Main editorial portrait frame */}
       <div className="surface-card relative overflow-hidden rounded-[28px] p-3 shadow-[var(--shadow-md)]">
-        <div className="relative aspect-[4/4.6] w-full overflow-hidden rounded-[20px] border border-[var(--line)] bg-[var(--surface-subtle)]">
-          {/* Attempts to load editable real photo from /public/profile.jpg */}
+        <div
+          className={`relative aspect-square w-full overflow-hidden rounded-[20px] border border-[var(--line)] ${
+            photoLoaded ? 'bg-black' : 'bg-[var(--surface-subtle)]'
+          }`}
+        >
+          {/* Attempts to load real photo from /public/profile.jpg */}
           {!photoFailed && (
             <img
               src={PROFILE.photoPath}
               alt={`${PROFILE.name} — portrait`}
               onLoad={() => setPhotoLoaded(true)}
               onError={() => setPhotoFailed(true)}
-              className={`h-full w-full object-cover object-center transition-opacity duration-500 ${
+              className={`h-full w-full object-cover object-top transition-opacity duration-500 ${
                 photoLoaded ? 'opacity-100' : 'opacity-0'
               }`}
             />

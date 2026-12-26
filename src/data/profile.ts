@@ -36,11 +36,11 @@ export const PROFILE = {
     'Problem Solving',
   ],
   /**
-   * Editable placeholders — replace with your real values before publishing.
-   * Keep contactEmail empty if you want the portfolio to show a clear editable placeholder.
+   * Contact email used by the Copy Email button, Resume preview, and mailto fallback.
+   * Can also be overridden with VITE_CONTACT_EMAIL in Vercel environment variables.
    */
-  contactEmail: import.meta.env.VITE_CONTACT_EMAIL ?? '',
-  contactEmailDisplayPlaceholder: 'ronak.thakur@your-domain.com',
+  contactEmail: import.meta.env.VITE_CONTACT_EMAIL || 'ronakthakur2245@gmail.com',
+  contactEmailDisplayPlaceholder: 'ronakthakur2245@gmail.com',
   contactEndpoint: import.meta.env.VITE_CONTACT_ENDPOINT ?? '',
   siteUrl: import.meta.env.VITE_SITE_URL ?? 'https://ronakthakur.vercel.app',
 
