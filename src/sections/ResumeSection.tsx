@@ -1,170 +1,125 @@
-import { motion } from 'framer-motion'
-import { Download, ExternalLink, FileText, Info } from 'lucide-react'
-import { SectionHeading } from '../components/SectionHeading'
+import { ArrowUpRight, Download, UserPlus } from 'lucide-react'
+import { ChapterHeader } from '../components/ChapterHeader'
 import { PROFILE } from '../data/profile'
 import { PROJECTS } from '../data/projects'
-import { EASE_PREMIUM, VIEWPORT_ONCE } from '../styles/motion'
+import { useToast } from '../hooks/useToast'
+import { downloadVCard } from '../utils/vcard'
 
 export function ResumeSection() {
-  return (
-    <section id="resume" className="section-divider py-24 sm:py-28">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <SectionHeading
-            index="06"
-            eyebrow="Resume"
-            title="Curriculum Vitae."
-            description="A concise overview of my education, technical skills, and verified projects — wired to a PDF path ready to swap with your final resume."
-          />
+  const { showToast } = useToast()
 
-          <div className="flex flex-wrap items-center gap-3">
+  return (
+    <section id="resume" className="bg-[var(--bg)] pb-24 sm:pb-32">
+      <div className="container-noir">
+        <ChapterHeader
+          index="CV"
+          label="CURRICULUM VITAE"
+          rightMeta="READY TO DOWNLOAD"
+        />
+
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <h2 className="serif-title text-[clamp(2.8rem,5vw,4.5rem)] text-[var(--ink)]">
+            The paper trail.
+            <br />
+            <em className="font-normal italic">Concise &amp; verified.</em>
+          </h2>
+          <div className="flex flex-wrap gap-3">
             <a
               href={PROFILE.resumePdfPath}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              className="pill-cta h-10 px-5 text-xs font-medium"
             >
-              <ExternalLink className="h-4 w-4" />
-              <span>View Resume</span>
+              <span>View PDF</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
-
             <a
               href={PROFILE.resumePdfPath}
               download={PROFILE.resumeFileName}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--ink)] px-5 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--ink)] px-5 text-xs font-semibold text-[#030303] transition-opacity hover:opacity-90"
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-3.5 w-3.5" />
               <span>Download Resume</span>
             </a>
+            <button
+              type="button"
+              onClick={() => {
+                downloadVCard()
+                showToast('Saved Ronak_Thakur.vcf contact card')
+              }}
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--line)] px-4 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <UserPlus className="h-3.5 w-3.5" />
+              <span>vCard</span>
+            </button>
           </div>
         </div>
 
-        {/* Clean Document Preview Sheet */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={VIEWPORT_ONCE}
-          transition={{ duration: 0.5, ease: EASE_PREMIUM }}
-          className="surface-card mt-10 overflow-hidden rounded-3xl"
-        >
-          {/* Preview header strip */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--surface-subtle)]/70 px-6 py-3">
-            <div className="flex items-center gap-2 font-mono text-xs text-[var(--ink-secondary)]">
-              <FileText className="h-3.5 w-3.5 text-[var(--accent)]" />
-              <span>{PROFILE.resumeFileName}</span>
+        {/* Minimalist Dark Editorial Sheet */}
+        <div className="mt-10 rounded-2xl border border-[var(--line)] bg-[#080808] p-6 sm:p-10">
+          <div className="flex flex-col justify-between gap-4 border-b border-[var(--line)] pb-6 sm:flex-row sm:items-end">
+            <div>
+              <h3 className="font-display text-4xl text-[var(--ink)]">{PROFILE.name}</h3>
+              <p className="mt-1 text-sm text-[var(--accent)]">{PROFILE.identityLine}</p>
             </div>
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--ink-muted)]">
-              <Info className="h-3.5 w-3.5" />
-              Replace <code className="text-[var(--ink)]">/public/resume/{PROFILE.resumeFileName}</code> with your final PDF
-            </span>
+            <div className="space-y-1 font-mono text-xs text-[var(--muted)] sm:text-right">
+              <p>
+                {PROFILE.location} (College: {PROFILE.collegeLocation})
+              </p>
+              <p>{PROFILE.phone}</p>
+              <p>{PROFILE.contactEmail}</p>
+            </div>
           </div>
 
-          {/* Structured resume sheet */}
-          <div className="p-6 sm:p-10">
-            <div className="flex flex-col justify-between gap-4 border-b border-[var(--line)] pb-6 sm:flex-row sm:items-end">
+          <div className="mt-8 grid gap-8 md:grid-cols-12">
+            <div className="space-y-6 text-sm md:col-span-5">
               <div>
-                <h3 className="text-2xl font-extrabold tracking-[-0.03em] text-[var(--ink)]">
-                  {PROFILE.name}
-                </h3>
-                <p className="mt-1 text-sm font-medium text-[var(--accent)]">
-                  {PROFILE.identityLine}
+                <p className="mono-label text-[var(--accent)]">EDUCATION</p>
+                <p className="mt-2 font-medium text-[var(--ink)]">{PROFILE.education.degree}</p>
+                <p className="text-[var(--ink-secondary)]">{PROFILE.education.institution}</p>
+                <p className="mono-label mt-1 text-[var(--muted)]">
+                  {PROFILE.education.period} · EXPECTED {PROFILE.education.graduationYear}
                 </p>
               </div>
-              <div className="space-y-0.5 text-xs text-[var(--ink-muted)] sm:text-right">
-                <p>
-                  {PROFILE.location} (College: {PROFILE.collegeLocation})
+              <div>
+                <p className="mono-label text-[var(--accent)]">CORE STACK</p>
+                <p className="mt-2 leading-relaxed text-[var(--ink-secondary)]">
+                  C++, C, Python, JavaScript, HTML, CSS, FastAPI, Jinja2, DSA, OOP, STL, Linked
+                  Lists, DBMS, SQLite, SQLAlchemy, Git, GitHub, Pytest, scikit-learn.
                 </p>
-                <p className="font-mono">{PROFILE.phone}</p>
-                <p className="font-mono">github.com/{PROFILE.profiles.github.username}</p>
-                <p className="font-mono">
-                  {PROFILE.contactEmail || '[Editable: add email in src/data/profile.ts]'}
+              </div>
+              <div>
+                <p className="mono-label text-[var(--accent)]">PROBLEM SOLVING</p>
+                <p className="mt-2 text-[var(--ink-secondary)]">
+                  LeetCode 100+ solved ({PROFILE.leetcodeSnapshot.totalSolved} verified:{' '}
+                  {PROFILE.leetcodeSnapshot.easy}E / {PROFILE.leetcodeSnapshot.medium}M /{' '}
+                  {PROFILE.leetcodeSnapshot.hard}H) · {PROFILE.leetcodeSnapshot.badges[0]}.
                 </p>
               </div>
             </div>
 
-            <div className="mt-7 grid gap-8 md:grid-cols-12">
-              <div className="space-y-6 md:col-span-5">
-                <div>
-                  <h4 className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--ink-muted)]">
-                    Education
-                  </h4>
-                  <p className="mt-2 text-sm font-semibold text-[var(--ink)]">
-                    {PROFILE.education.degree}
-                  </p>
-                  <p className="text-sm text-[var(--ink-secondary)]">
-                    {PROFILE.education.institution}
-                  </p>
-                  <p className="mt-0.5 font-mono text-xs text-[var(--ink-muted)]">
-                    {PROFILE.education.period} · Expected Graduation {PROFILE.education.graduationYear}
-                  </p>
-                </div>
-
-                <div>
-                  <h4 className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--ink-muted)]">
-                    Technical Skills
-                  </h4>
-                  <ul className="mt-2 space-y-1.5 text-sm text-[var(--ink-secondary)]">
-                    <li>
-                      <strong className="font-semibold text-[var(--ink)]">Languages:</strong> C++, C,
-                      Python, JavaScript
-                    </li>
-                    <li>
-                      <strong className="font-semibold text-[var(--ink)]">Web:</strong> HTML, CSS,
-                      FastAPI, Jinja2
-                    </li>
-                    <li>
-                      <strong className="font-semibold text-[var(--ink)]">Core CS:</strong> DSA, OOP,
-                      STL, Linked Lists, DBMS
-                    </li>
-                    <li>
-                      <strong className="font-semibold text-[var(--ink)]">Tools:</strong> Git,
-                      GitHub, SQLite, SQLAlchemy, Pytest, scikit-learn
-                    </li>
-                  </ul>
-                </div>
-
-                <div>
-                  <h4 className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--ink-muted)]">
-                    Problem Solving
-                  </h4>
-                  <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-                    LeetCode ({PROFILE.profiles.leetcode.username}):{' '}
-                    <strong className="font-semibold text-[var(--ink)]">100+ problems solved</strong>{' '}
-                    ({PROFILE.leetcodeSnapshot.easy} Easy / {PROFILE.leetcodeSnapshot.medium} Medium /{' '}
-                    {PROFILE.leetcodeSnapshot.hard} Hard) · {PROFILE.leetcodeSnapshot.badges[0]}.
-                  </p>
-                </div>
-              </div>
-
-              <div className="md:col-span-7">
-                <h4 className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase text-[var(--ink-muted)]">
-                  Selected Projects
-                </h4>
-                <div className="mt-3 space-y-4">
-                  {PROJECTS.map((project) => (
-                    <div
-                      key={project.slug}
-                      className="rounded-xl border border-[var(--line)] bg-[var(--surface-subtle)]/45 p-4"
-                    >
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h5 className="text-sm font-bold text-[var(--ink)]">{project.title}</h5>
-                        <span className="font-mono text-[10.5px] text-[var(--accent)]">
-                          {project.status}
-                        </span>
-                      </div>
-                      <p className="mt-1 font-mono text-[11px] text-[var(--ink-muted)]">
-                        {project.techStack.join(' · ')}
-                      </p>
-                      <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                        {project.shortDescription}
-                      </p>
+            <div className="md:col-span-7">
+              <p className="mono-label text-[var(--accent)]">SELECTED PROJECTS</p>
+              <div className="mt-3 divide-y divide-[var(--line)]">
+                {PROJECTS.map((project) => (
+                  <div key={project.slug} className="py-4 first:pt-0 last:pb-0">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h4 className="font-display text-2xl text-[var(--ink)]">{project.title}</h4>
+                      <span className="mono-label text-[var(--muted)]">{project.status}</span>
                     </div>
-                  ))}
-                </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                      {project.shortDescription}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
-        </motion.div>
+
+          <p className="mono-label mt-8 border-t border-[var(--line)] pt-4 text-[var(--muted)]">
+            NOTE: TEMPLATE PDF ACTIVE — REPLACE /PUBLIC/RESUME/{PROFILE.resumeFileName} WHEN FINAL PDF IS READY.
+          </p>
+        </div>
       </div>
     </section>
   )

@@ -1,50 +1,51 @@
 import { MotionConfig } from 'framer-motion'
+import Lenis from 'lenis'
 import { useEffect, useState } from 'react'
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { BackToTop } from './components/BackToTop'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { CommandPalette } from './components/CommandPalette'
-import { CustomCursor } from './components/CustomCursor'
 import { Footer } from './components/Footer'
 import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal'
+import { MotionToggle } from './components/MotionToggle'
 import { Navbar } from './components/Navbar'
-import { PageLoader } from './components/PageLoader'
 import { RecruiterBriefModal } from './components/RecruiterBriefModal'
 import { ScrollProgress } from './components/ScrollProgress'
 import { ToastProvider } from './components/ToastProvider'
-import { useActiveSection } from './hooks/useActiveSection'
-import { usePortfolioMode } from './hooks/usePortfolioMode'
-import { useTheme } from './hooks/useTheme'
+import { useMotionPref } from './hooks/useMotionPref'
 import { useToast } from './hooks/useToast'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProjectDetailPage } from './pages/ProjectDetailPage'
 
 function AppShell() {
-  const { theme, toggleTheme } = useTheme()
-  const { mode, toggleMode } = usePortfolioMode()
+  const { motionOn, toggleMotion } = useMotionPref()
   const { showToast } = useToast()
-  const location = useLocation()
-  const isHome = location.pathname === '/'
-  const activeSection = useActiveSection(isHome)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [briefOpen, setBriefOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
 
-  const handleToggleTheme = () => {
-    const next = theme === 'light' ? 'dark' : 'light'
-    toggleTheme()
-    showToast(`Switched to ${next === 'dark' ? 'Dark' : 'Light'} Mode`, 'info')
-  }
+  // Smooth scrolling via Lenis when MOTION ON (disabled cleanly when MOTION OFF)
+  useEffect(() => {
+    if (!motionOn) return
+    const lenis = new Lenis({
+      duration: 1.05,
+      smoothWheel: true,
+    })
+    let rafId = 0
+    const raf = (time: number) => {
+      lenis.raf(time)
+      rafId = window.requestAnimationFrame(raf)
+    }
+    rafId = window.requestAnimationFrame(raf)
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      lenis.destroy()
+    }
+  }, [motionOn])
 
-  const handleToggleMode = () => {
-    const next = mode === 'recruiter' ? 'engineer' : 'recruiter'
-    toggleMode()
-    showToast(
-      next === 'engineer'
-        ? 'Engineer View: showing module paths & technical hints'
-        : 'Recruiter View: streamlined overview enabled',
-      'info',
-    )
+  const handleToggleMotion = () => {
+    const next = !motionOn
+    toggleMotion()
+    showToast(next ? 'Motion & smooth scroll enabled' : 'Reduced motion enabled', 'info')
   }
 
   useEffect(() => {
@@ -61,16 +62,12 @@ function AppShell() {
         setPaletteOpen((prev) => !prev)
         return
       }
-
       if (inField || e.metaKey || e.ctrlKey || e.altKey) return
-
       const key = e.key.toLowerCase()
-      if (key === 't') {
-        handleToggleTheme()
-      } else if (key === 'm') {
-        handleToggleMode()
-      } else if (key === 'b') {
+      if (key === 'b') {
         setBriefOpen((prev) => !prev)
+      } else if (key === 'm') {
+        handleToggleMotion()
       } else if (e.key === '?') {
         setShortcutsOpen((prev) => !prev)
       }
@@ -80,62 +77,50 @@ function AppShell() {
   })
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
+    <MotionConfig reducedMotion={motionOn ? 'user' : 'always'}>
+      <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
 
-      <PageLoader />
-      <ScrollProgress />
-      <CustomCursor />
-
-      <Navbar
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        mode={mode}
-        onToggleMode={handleToggleMode}
-        activeSection={activeSection}
-        onOpenPalette={() => setPaletteOpen(true)}
-        onOpenShortcuts={() => setShortcutsOpen(true)}
-        onOpenBrief={() => setBriefOpen(true)}
-      />
-
-      <Routes>
-        <Route
-          path="/"
-          element={<HomePage mode={mode} onOpenBrief={() => setBriefOpen(true)} />}
+        <ScrollProgress />
+        <Navbar
+          onOpenPalette={() => setPaletteOpen(true)}
+          onOpenBrief={() => setBriefOpen(true)}
         />
-        <Route path="/projects/:slug" element={<ProjectDetailPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
 
-      <Footer />
-      <BackToTop />
+        <Routes>
+          <Route
+            path="/"
+            element={<HomePage motionOn={motionOn} onOpenBrief={() => setBriefOpen(true)} />}
+          />
+          <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
 
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        onOpenBrief={() => setBriefOpen(true)}
-        onToggleMode={handleToggleMode}
-      />
+        <Footer />
+        <MotionToggle motionOn={motionOn} onToggle={handleToggleMotion} />
 
-      <RecruiterBriefModal open={briefOpen} onClose={() => setBriefOpen(false)} />
-      <KeyboardShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
-    </div>
+        <CommandPalette
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          onOpenBrief={() => setBriefOpen(true)}
+          onToggleMode={handleToggleMotion}
+        />
+        <RecruiterBriefModal open={briefOpen} onClose={() => setBriefOpen(false)} />
+        <KeyboardShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      </div>
+    </MotionConfig>
   )
 }
 
 export function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <ToastProvider>
-        <BrowserRouter basename={import.meta.env.BASE_URL}>
-          <AppShell />
-        </BrowserRouter>
-      </ToastProvider>
-    </MotionConfig>
+    <ToastProvider>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <AppShell />
+      </BrowserRouter>
+    </ToastProvider>
   )
 }
 

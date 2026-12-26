@@ -103,7 +103,7 @@ export function PacketReplayVisualizer() {
         : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl border border-[#1e293b] bg-[#0b1220] p-4 text-slate-200 sm:p-5">
+    <div className="flex h-full flex-col justify-between rounded-xl border border-[var(--line)] bg-[#060606] p-4 text-[var(--ink-secondary)] sm:p-5">
       {/* Scenario buttons + Play */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-1.5">
@@ -114,8 +114,8 @@ export function PacketReplayVisualizer() {
               onClick={() => selectScenario(idx)}
               className={`rounded-full border px-2.5 py-1 font-mono text-[10.5px] transition-colors ${
                 idx === scenarioIdx
-                  ? 'border-sky-400/60 bg-sky-500/20 text-sky-200'
-                  : 'border-slate-700 bg-slate-800/60 text-slate-400 hover:text-slate-200'
+                  ? 'border-[var(--accent)]/60 bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'border-[var(--line)] bg-white/[0.03] text-[var(--muted)] hover:text-[var(--ink)]'
               }`}
             >
               {item.label}
@@ -126,7 +126,7 @@ export function PacketReplayVisualizer() {
         <button
           type="button"
           onClick={handlePlay}
-          className="inline-flex items-center gap-1 rounded-full bg-sky-500 px-3 py-1 font-mono text-[10.5px] font-semibold text-slate-950 transition-colors hover:bg-sky-400"
+          className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1 font-mono text-[10.5px] font-semibold text-[#030303] transition-opacity hover:opacity-90"
         >
           <Play className="h-2.5 w-2.5 fill-current" />
           Replay
@@ -142,19 +142,19 @@ export function PacketReplayVisualizer() {
             <div key={stage} className="relative flex flex-col items-center text-center">
               <motion.div
                 animate={{
-                  backgroundColor: active ? 'rgba(56, 189, 248, 0.22)' : 'rgba(30, 41, 59, 0.65)',
+                  backgroundColor: active ? 'rgba(255, 140, 89, 0.18)' : 'rgba(255, 255, 255, 0.04)',
                   borderColor: current
-                    ? 'rgb(96, 165, 250)'
+                    ? 'rgb(255, 140, 89)'
                     : active
-                      ? 'rgba(96, 165, 250, 0.45)'
-                      : 'rgb(51, 65, 85)',
+                      ? 'rgba(255, 140, 89, 0.45)'
+                      : 'rgba(241, 238, 232, 0.16)',
                 }}
                 transition={{ duration: 0.22 }}
-                className="flex h-7 w-full items-center justify-center rounded-lg border font-mono text-[9.5px] font-semibold text-slate-200"
+                className="flex h-7 w-full items-center justify-center rounded-lg border font-mono text-[9.5px] font-semibold text-[var(--ink)]"
               >
                 0{idx + 1}
               </motion.div>
-              <span className="mt-1 line-clamp-1 font-mono text-[9px] text-slate-400">{stage}</span>
+              <span className="mt-1 line-clamp-1 font-mono text-[9px] text-[var(--muted)]">{stage}</span>
             </div>
           )
         })}

@@ -1,95 +1,57 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --color-bg: var(--bg);
-  --color-bg-elevated: var(--bg-elevated);
   --color-surface: var(--surface);
-  --color-surface-subtle: var(--surface-subtle);
-  --color-surface-hover: var(--surface-hover);
   --color-ink: var(--ink);
-  --color-ink-secondary: var(--ink-secondary);
-  --color-ink-muted: var(--ink-muted);
+  --color-muted: var(--muted);
   --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-soft: var(--accent-soft);
   --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-success: var(--success);
-  --color-success-soft: var(--success-soft);
-  --color-warning: var(--warning);
-  --color-warning-soft: var(--warning-soft);
 }
 
 :root {
-  color-scheme: light;
-  --bg: #f8fafc;
-  --bg-elevated: #ffffff;
-  --surface: #ffffff;
-  --surface-subtle: #f1f5f9;
-  --surface-hover: #f8fafc;
-  --ink: #0f172a;
-  --ink-secondary: #475569;
-  --ink-muted: #64748b;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-soft: rgba(37, 99, 235, 0.08);
-  --accent-border: rgba(37, 99, 235, 0.22);
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --success: #059669;
-  --success-soft: rgba(5, 150, 105, 0.1);
-  --warning: #b45309;
-  --warning-soft: rgba(180, 83, 9, 0.1);
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 4px 16px -4px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 14px 38px -12px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
-  --glass-bg: rgba(248, 250, 252, 0.92);
-  --terminal-bg: #0b1220;
-  --terminal-bar: #111827;
-  --terminal-border: #1e293b;
-  --spotlight-color: rgba(37, 99, 235, 0.08);
-}
-
-html.dark {
   color-scheme: dark;
-  --bg: #080d18;
-  --bg-elevated: #0d1424;
-  --surface: #111827;
-  --surface-subtle: #0f172a;
-  --surface-hover: #162033;
-  --ink: #f8fafc;
-  --ink-secondary: #cbd5e1;
-  --ink-muted: #94a3b8;
-  --accent: #60a5fa;
-  --accent-hover: #93c5fd;
-  --accent-soft: rgba(96, 165, 250, 0.12);
-  --accent-border: rgba(96, 165, 250, 0.28);
-  --line: #1e293b;
-  --line-strong: #334155;
-  --success: #34d399;
-  --success-soft: rgba(52, 211, 153, 0.12);
+  --bg: #030303;
+  --bg-elevated: #080808;
+  --surface: #0b0b0b;
+  --surface-subtle: #101010;
+  --surface-hover: #141414;
+  --ink: #f1eee8;
+  --ink-secondary: #cbc7bf;
+  --ink-muted: #9d9d9d;
+  --muted: #9d9d9d;
+  --accent: #ff8c59;
+  --accent-hover: #ffa37a;
+  --accent-soft: rgba(255, 140, 89, 0.12);
+  --accent-border: rgba(255, 140, 89, 0.35);
+  --line: rgba(241, 238, 232, 0.14);
+  --line-strong: rgba(241, 238, 232, 0.28);
+  --line-bronze: rgba(142, 121, 99, 0.28);
+  --line-underline: #655141;
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.12);
   --warning: #fbbf24;
-  --warning-soft: rgba(251, 191, 36, 0.12);
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-sm: 0 6px 20px -6px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 20px 44px -16px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.4);
-  --glass-bg: rgba(8, 13, 24, 0.9);
-  --terminal-bg: #050912;
-  --terminal-bar: #0c1322;
-  --terminal-border: #1e293b;
-  --spotlight-color: rgba(96, 165, 250, 0.13);
+  --warning-soft: rgba(251, 191, 36, 0.1);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 8px 26px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 18px 48px rgba(0, 0, 0, 0.72);
+  --glass-bg: rgba(12, 11, 9, 0.9);
+  --terminal-bg: #060606;
+  --terminal-bar: #0c0c0c;
+  --terminal-border: rgba(241, 238, 232, 0.14);
+  --spotlight-color: rgba(255, 140, 89, 0.08);
+  --gutter: clamp(20px, 5vw, 84px);
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
-    font-family: var(--font-sans);
     background-color: var(--bg);
     color: var(--ink);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -100,104 +62,163 @@ html.dark {
     background-color: var(--bg);
     color: var(--ink);
     overflow-x: clip;
-    transition: background-color 0.25s ease, color 0.25s ease;
+    margin: 0;
   }
 
   ::selection {
-    background-color: var(--accent-soft);
-    color: var(--accent);
+    background-color: rgba(255, 140, 89, 0.25);
+    color: #f1eee8;
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: 1.5px solid var(--accent);
+    outline-offset: 3px;
   }
 }
 
-/* Tactile architectural surfaces */
+/* Display typography */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.serif-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.01;
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.65;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Subtle 4-column editorial hairline grid in hero only */
+.hero-hairline-grid {
+  background-image: linear-gradient(90deg, rgba(241, 238, 232, 0.11) 1px, transparent 1px);
+  background-size: 25% 100%;
+  opacity: 0.35;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 70%, transparent 100%);
+}
+
+/* Floating warm bronze glass navigation pill */
+.refined-nav {
+  background-color: rgba(12, 11, 9, 0.9);
+  border: 1px solid rgba(142, 121, 99, 0.3);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Editorial surfaces */
 .surface-card {
   background-color: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: var(--shadow-xs);
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease, background-color 0.25s ease;
+  transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
 }
 
 .surface-card-interactive:hover {
   border-color: var(--line-strong);
-  box-shadow: var(--shadow-md);
 }
 
 .surface-featured {
-  background: linear-gradient(155deg, var(--surface) 0%, var(--surface-subtle) 100%);
-  border: 1px solid var(--accent-border);
-  box-shadow: var(--shadow-sm);
+  background: linear-gradient(155deg, #0e0d0c 0%, #070707 100%);
+  border: 1px solid var(--line-bronze);
 }
 
-.glass-nav {
-  background-color: var(--glass-bg);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-bottom: 1px solid var(--line);
+/* Reference signature pill button: dark translucent -> copper-orange fill on hover */
+.pill-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background-color: rgba(19, 19, 19, 0.65);
+  color: var(--ink);
+  backdrop-filter: blur(10px);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
 }
 
-/* Ambient radial wash — extremely subtle, non-grid, non-cliché */
-.hero-ambient {
-  background-image:
-    radial-gradient(640px 420px at 84% 18%, rgba(37, 99, 235, 0.08), transparent 68%),
-    radial-gradient(520px 360px at 14% 72%, rgba(14, 165, 233, 0.05), transparent 72%);
+.pill-cta:hover {
+  transform: translateY(-2px);
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #0b0b0b;
 }
 
-html.dark .hero-ambient {
-  background-image:
-    radial-gradient(680px 440px at 84% 18%, rgba(96, 165, 250, 0.1), transparent 68%),
-    radial-gradient(540px 380px at 14% 72%, rgba(56, 189, 248, 0.06), transparent 72%);
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--line-underline);
+  color: var(--ink);
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-/* Subtle section hairline rhythm */
-.section-divider {
+.editorial-link:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.chapter-rule {
   border-top: 1px solid var(--line);
 }
 
-/* Refined scrollbars */
-::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--bg);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 999px;
-  border: 2px solid var(--bg);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--ink-muted);
-}
-
-/* Desktop custom cursor helper */
-@media (pointer: fine) {
-  .has-custom-cursor .cursor-ring {
-    pointer-events: none;
+@layer components {
+  .container-noir {
+    width: 100%;
+    max-width: 1460px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
   }
 }
 
-/* Skip link for keyboard accessibility */
+/* Respect Motion OFF toggle globally */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #030303;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(241, 238, 232, 0.22);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
 .skip-link {
   position: fixed;
   top: -100%;
   left: 1rem;
   z-index: 100;
   padding: 0.65rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: 999px;
   background: var(--accent);
-  color: #ffffff;
+  color: #030303;
   font-size: 0.875rem;
   font-weight: 600;
-  transition: top 0.15s ease;
 }
 
 .skip-link:focus {
@@ -205,10 +226,6 @@ html.dark .hero-ambient {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
   *::before,
   *::after {

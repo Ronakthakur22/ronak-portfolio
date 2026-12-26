@@ -1,23 +1,22 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import type { PortfolioMode } from '../hooks/usePortfolioMode'
+import { ProofStrip } from '../components/ProofStrip'
 import { AboutSection } from '../sections/AboutSection'
 import { AchievementsSection } from '../sections/AchievementsSection'
 import { ContactSection } from '../sections/ContactSection'
 import { ExperienceSection } from '../sections/ExperienceSection'
 import { HeroSection } from '../sections/HeroSection'
+import { LabsSection } from '../sections/LabsSection'
 import { ProjectsSection } from '../sections/ProjectsSection'
 import { ResumeSection } from '../sections/ResumeSection'
-import { SecurityLabSection } from '../sections/SecurityLabSection'
-import { SkillsSection } from '../sections/SkillsSection'
-import { TerminalSection } from '../sections/TerminalSection'
+import { ThinkingSection } from '../sections/ThinkingSection'
 
 interface HomePageProps {
-  mode: PortfolioMode
+  motionOn: boolean
   onOpenBrief: () => void
 }
 
-export function HomePage({ mode, onOpenBrief }: HomePageProps) {
+export function HomePage({ motionOn, onOpenBrief }: HomePageProps) {
   const { hash } = useLocation()
 
   useEffect(() => {
@@ -33,14 +32,14 @@ export function HomePage({ mode, onOpenBrief }: HomePageProps) {
 
   return (
     <main id="main-content">
-      <HeroSection mode={mode} onOpenBrief={onOpenBrief} />
-      <AboutSection />
-      <SkillsSection />
-      <ProjectsSection mode={mode} />
-      <SecurityLabSection />
-      <TerminalSection />
+      <HeroSection motionOn={motionOn} onOpenBrief={onOpenBrief} />
+      <ProofStrip />
+      <AboutSection motionOn={motionOn} onOpenBrief={onOpenBrief} />
+      <ProjectsSection />
+      <ThinkingSection />
+      <AchievementsSection motionOn={motionOn} />
+      <LabsSection />
       <ExperienceSection />
-      <AchievementsSection />
       <ResumeSection />
       <ContactSection />
     </main>

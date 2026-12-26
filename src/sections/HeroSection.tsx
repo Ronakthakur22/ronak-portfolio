@@ -1,224 +1,143 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowDownRight, Download, Mail, Shield, Sparkles, UserPlus } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { GitHubIcon, LeetCodeIcon, LinkedInIcon } from '../components/BrandIcons'
-import { HeroVisual } from '../components/HeroVisual'
-import { useToast } from '../hooks/useToast'
+import { motion } from 'framer-motion'
+import { ArrowDown, ArrowUpRight, Sparkles } from 'lucide-react'
+import { HalftonePortraitCanvas } from '../components/HalftonePortraitCanvas'
 import { PROFILE } from '../data/profile'
-import type { PortfolioMode } from '../hooks/usePortfolioMode'
-import { EASE_PREMIUM } from '../styles/motion'
-import { downloadVCard } from '../utils/vcard'
 
 interface HeroSectionProps {
-  mode: PortfolioMode
+  motionOn: boolean
   onOpenBrief: () => void
 }
 
-export function HeroSection({ mode, onOpenBrief }: HeroSectionProps) {
-  const [phraseIdx, setPhraseIdx] = useState(0)
-  const { showToast } = useToast()
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setPhraseIdx((prev) => (prev + 1) % PROFILE.rotatingStatements.length)
-    }, 3000)
-    return () => window.clearInterval(interval)
-  }, [])
-
+export function HeroSection({ motionOn, onOpenBrief }: HeroSectionProps) {
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  const handleSaveContact = () => {
-    downloadVCard()
-    showToast('Saved Ronak_Thakur.vcf contact card')
   }
 
   return (
     <section
       id="home"
-      className="hero-ambient relative flex min-h-[100svh] items-center pt-24 pb-16 sm:pt-28 sm:pb-24"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[var(--bg)] pt-22 pb-16"
     >
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-5 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
-        {/* Left Editorial Column */}
-        <div className="lg:col-span-7">
+      {/* Subtle 4-column vertical hairline grid */}
+      <div aria-hidden="true" className="hero-hairline-grid pointer-events-none absolute inset-0" />
+
+      {/* Top Meta Strip */}
+      <div className="container-noir relative z-20 flex flex-wrap items-center justify-between gap-3 pt-1">
+        <span className="mono-label inline-flex items-center gap-2 text-[var(--ink-secondary)]">
+          <span className="inline-block h-[6px] w-[6px] rounded-full bg-[var(--accent)]" aria-hidden="true" />
+          <span>SOFTWARE. SECURITY. AI SAFETY.</span>
+        </span>
+        <span className="mono-label text-[var(--muted)]">
+          FARIDABAD, IN · JIIT NOIDA
+        </span>
+      </div>
+
+      {/* Left Margin Vertical Rail (desktop) */}
+      <aside
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-[var(--gutter)] z-20 hidden -translate-y-1/2 flex-col gap-5 lg:flex"
+      >
+        <span className="mono-label text-[var(--accent)]">01 / PRESENCE</span>
+        <span className="font-mono text-sm text-[var(--ink-secondary)]">+</span>
+        <div className="mono-label space-y-0.5 text-[var(--muted)]">
+          <p>SYSTEMS</p>
+          <p>SECURITY</p>
+          <p>AI SAFETY</p>
+        </div>
+      </aside>
+
+      {/* Center Portrait + Monumental Overlapping Serif Name */}
+      <div className="container-noir relative z-10 flex flex-1 flex-col items-center justify-center py-2 text-center">
+        <div className="relative flex flex-col items-center">
+          {/* Interactive monochrome halftone stipple portrait */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: EASE_PREMIUM }}
-            className="flex flex-wrap items-center gap-x-4 gap-y-2"
+            initial={motionOn ? { opacity: 0, scale: 0.97 } : false}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            className="relative flex items-center justify-center"
           >
-            <span className="font-mono text-[11px] font-semibold tracking-[0.16em] uppercase text-[var(--ink-muted)]">
-              {PROFILE.roleLabel}
-            </span>
-            <span
-              className="hidden h-3 w-px bg-[var(--line-strong)] sm:inline-block"
-              aria-hidden="true"
-            />
-            <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--success)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" aria-hidden="true" />
-              {PROFILE.availability}
-            </span>
+            <HalftonePortraitCanvas motionOn={motionOn} />
           </motion.div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.06, ease: EASE_PREMIUM }}
-            className="mt-6 text-[2.45rem] leading-[1.06] font-extrabold tracking-[-0.04em] text-[var(--ink)] sm:text-5xl lg:text-[3.65rem]"
-          >
-            {PROFILE.headline}
-          </motion.h1>
-
-          {/* Animated statement sequence */}
-          <div className="mt-4 flex h-[2.4rem] items-center overflow-hidden sm:h-[2.85rem]">
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={PROFILE.rotatingStatements[phraseIdx]}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -14 }}
-                transition={{ duration: 0.36, ease: EASE_PREMIUM }}
-                className="text-2xl font-semibold tracking-[-0.03em] text-[var(--accent)] sm:text-[2rem]"
-              >
-                {PROFILE.rotatingStatements[phraseIdx]}
-              </motion.p>
-            </AnimatePresence>
-          </div>
-
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.14, ease: EASE_PREMIUM }}
-            className="mt-5 max-w-[56ch] text-base leading-[1.7] text-[var(--ink-secondary)] sm:text-[1.08rem]"
-          >
-            {PROFILE.heroIntro}
-          </motion.p>
-
-          {/* Mode-aware quick context ribbon */}
-          {mode === 'engineer' && (
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-4 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--ink-muted)]"
-            >
-              <span className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 text-[var(--accent)]">
-                engineer_mode
-              </span>
-              <span>cpp/src/ · app/security/ · scikit-learn · SQLite triggers</span>
-            </motion.div>
-          )}
-
-          {/* Primary CTAs */}
+          {/* Editorial Name cleanly overlapping faded lower edge */}
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={motionOn ? { opacity: 0, y: 20 } : false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.22, ease: EASE_PREMIUM }}
-            className="mt-8 flex flex-wrap items-center gap-3"
+            transition={{ duration: 0.75, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-20 -mt-10 sm:-mt-14 lg:-mt-16"
           >
-            <button
-              type="button"
-              onClick={() => scrollTo('projects')}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--ink)] px-6 text-sm font-semibold text-[var(--bg)] shadow-[var(--shadow-xs)] transition-all hover:-translate-y-0.5 hover:opacity-92 active:scale-[0.98]"
-            >
-              <span>Explore My Work</span>
-              <ArrowDownRight className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenBrief}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-white shadow-[var(--shadow-xs)] transition-all hover:-translate-y-0.5 hover:bg-[var(--accent-hover)] active:scale-[0.98]"
-            >
-              <Sparkles className="h-4 w-4" />
-              <span>30s Recruiter Brief</span>
-            </button>
-
-            <a
-              href={PROFILE.resumePdfPath}
-              download={PROFILE.resumeFileName}
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-5 text-sm font-semibold text-[var(--ink)] transition-all hover:-translate-y-0.5 hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            >
-              <Download className="h-4 w-4" />
-              <span>Resume</span>
-            </a>
-          </motion.div>
-
-          {/* Smart secondary feature buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.28, ease: EASE_PREMIUM }}
-            className="mt-4 flex flex-wrap items-center gap-2"
-          >
-            <button
-              type="button"
-              onClick={() => scrollTo('security-lab')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)]/80 px-3.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            >
-              <Shield className="h-3.5 w-3.5 text-[var(--accent)]" />
-              <span>Try AI Security Lab</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleSaveContact}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)]/80 px-3.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            >
-              <UserPlus className="h-3.5 w-3.5" />
-              <span>Save Contact (.vcf)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollTo('contact')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)]/80 px-3.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            >
-              <Mail className="h-3.5 w-3.5" />
-              <span>Let&apos;s Connect</span>
-            </button>
-          </motion.div>
-
-          {/* Social Profiles */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.34, ease: EASE_PREMIUM }}
-            className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[var(--line)] pt-6"
-          >
-            <a
-              href={PROFILE.profiles.github.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
-            >
-              <GitHubIcon className="h-4 w-4" />
-              <span>GitHub</span>
-            </a>
-            <a
-              href={PROFILE.profiles.linkedin.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
-            >
-              <LinkedInIcon className="h-4 w-4" />
-              <span>LinkedIn</span>
-            </a>
-            <a
-              href={PROFILE.profiles.leetcode.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-medium text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
-            >
-              <LeetCodeIcon className="h-4 w-4" />
-              <span>LeetCode</span>
-              <span className="font-mono text-[11px] text-[var(--accent)]">100+</span>
-            </a>
+            <p className="mono-label mb-2 inline-block rounded-full bg-[#030303]/85 px-3 py-0.5 text-[var(--ink-secondary)] backdrop-blur-xs">
+              A SECURITY-FIRST PERSPECTIVE ON SOFTWARE
+            </p>
+            <h1 className="serif-title text-[clamp(3.4rem,9vw,8.4rem)] leading-[0.94] tracking-[-0.05em] text-[var(--ink)]">
+              Ronak <em className="font-normal italic">Thakur</em>
+            </h1>
           </motion.div>
         </div>
 
-        {/* Right Portrait & Network Visual */}
-        <div className="lg:col-span-5">
-          <HeroVisual />
-        </div>
+        {/* Centered Tagline */}
+        <motion.p
+          initial={motionOn ? { opacity: 0, y: 14 } : false}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-[var(--ink-secondary)] sm:text-[1.08rem]"
+        >
+          I build software, explore cybersecurity,
+          <br className="hidden sm:inline" /> and work toward becoming an AI Security Engineer.
+        </motion.p>
+
+        {/* Actions */}
+        <motion.div
+          initial={motionOn ? { opacity: 0, y: 12 } : false}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-6 flex flex-wrap items-center justify-center gap-5"
+        >
+          <button
+            type="button"
+            onClick={() => scrollTo('projects')}
+            className="pill-cta h-10 px-6 text-[13.5px] font-medium sm:h-11"
+          >
+            <span>Explore my work</span>
+            <ArrowDown className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => scrollTo('contact')}
+            className="editorial-link text-[13.5px] font-medium"
+          >
+            <span>Start a conversation</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenBrief}
+            className="mono-label inline-flex items-center gap-1.5 text-[var(--accent)] transition-opacity hover:opacity-80"
+          >
+            <Sparkles className="h-3 w-3" />
+            <span>30s Brief</span>
+          </button>
+        </motion.div>
+      </div>
+
+      {/* Bottom Hero Rail (padded cleanly away from fixed bottom-right MOTION ON pill) */}
+      <div className="container-noir relative z-20 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)]/60 pt-3.5 lg:pr-36">
+        <button
+          type="button"
+          onClick={() => scrollTo('proof')}
+          className="mono-label inline-flex items-center gap-1.5 text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
+        >
+          <span>SCROLL TO DISCOVER</span>
+          <span>↓</span>
+        </button>
+        <span className="mono-label hidden text-[var(--muted)] sm:inline">
+          BTECH CSE · {PROFILE.education.period} · CLASS OF {PROFILE.education.graduationYear}
+        </span>
+        <span className="mono-label text-[var(--accent)]">
+          {PROFILE.availability} ↗
+        </span>
       </div>
     </section>
   )

@@ -1,19 +1,9 @@
-import { motion } from 'framer-motion'
-import { Check, Copy, Mail, MapPin, Phone, Send, UserPlus } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, Mail, Phone, Send, UserPlus } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { GitHubIcon, LeetCodeIcon, LinkedInIcon } from '../components/BrandIcons'
-import { SectionHeading } from '../components/SectionHeading'
-import { useToast } from '../hooks/useToast'
+import { ChapterHeader } from '../components/ChapterHeader'
 import { PROFILE } from '../data/profile'
-import { EASE_PREMIUM, VIEWPORT_ONCE } from '../styles/motion'
+import { useToast } from '../hooks/useToast'
 import { downloadVCard } from '../utils/vcard'
-
-interface FormState {
-  name: string
-  email: string
-  subject: string
-  message: string
-}
 
 interface FormErrors {
   name?: string
@@ -23,39 +13,21 @@ interface FormErrors {
 }
 
 export function ContactSection() {
-  const [form, setForm] = useState<FormState>({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  })
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' })
   const [errors, setErrors] = useState<FormErrors>({})
   const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'mailto' | 'error'>('idle')
   const [feedback, setFeedback] = useState('')
-  const [copied, setCopied] = useState(false)
+  const [copiedEmail, setCopiedEmail] = useState(false)
   const { showToast } = useToast()
 
-  const hasConfiguredEmail = PROFILE.contactEmail.trim().length > 0
-  const displayedEmail = hasConfiguredEmail
-    ? PROFILE.contactEmail
-    : PROFILE.contactEmailDisplayPlaceholder
-
-  const handleCopyEmail = async () => {
+  const handleCopy = async (text: string, label: string) => {
     try {
-      await navigator.clipboard.writeText(displayedEmail)
-      setCopied(true)
-      showToast('Email copied to clipboard')
-      window.setTimeout(() => setCopied(false), 2200)
-    } catch {
-      setCopied(false)
-      showToast('Could not access clipboard', 'info')
-    }
-  }
-
-  const handleCopyPhone = async () => {
-    try {
-      await navigator.clipboard.writeText(PROFILE.phone)
-      showToast('Phone number copied to clipboard')
+      await navigator.clipboard.writeText(text)
+      showToast(`${label} copied`)
+      if (label === 'Email') {
+        setCopiedEmail(true)
+        window.setTimeout(() => setCopiedEmail(false), 2000)
+      }
     } catch {
       showToast('Could not access clipboard', 'info')
     }
@@ -63,18 +35,12 @@ export function ContactSection() {
 
   const validate = (): FormErrors => {
     const next: FormErrors = {}
-    if (form.name.trim().length < 2) {
-      next.name = 'Please enter your name (at least 2 characters).'
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+    if (form.name.trim().length < 2) next.name = 'Please enter your name (at least 2 characters).'
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       next.email = 'Please enter a valid email address.'
-    }
-    if (form.subject.trim().length < 3) {
-      next.subject = 'Please add a short subject line.'
-    }
-    if (form.message.trim().length < 15) {
+    if (form.subject.trim().length < 3) next.subject = 'Please add a short subject line.'
+    if (form.message.trim().length < 15)
       next.message = 'Please include a message (at least 15 characters).'
-    }
     return next
   }
 
@@ -99,244 +65,177 @@ export function ContactSection() {
         setForm({ name: '', email: '', subject: '', message: '' })
       } catch {
         setStatus('error')
-        setFeedback(
-          'Could not reach the configured email endpoint. Please connect via LinkedIn or email directly.',
-        )
+        setFeedback('Could not reach the configured endpoint. Email directly instead.')
       }
       return
     }
 
-    // Functional mailto fallback when an email service endpoint is not configured
-    const targetEmail = hasConfiguredEmail ? PROFILE.contactEmail : ''
-    if (targetEmail) {
-      const mailtoUrl = `mailto:${encodeURIComponent(targetEmail)}?subject=${encodeURIComponent(
-        form.subject,
-      )}&body=${encodeURIComponent(
-        `Hi Ronak,\n\n${form.message}\n\nBest,\n${form.name} (${form.email})`,
-      )}`
-      window.location.href = mailtoUrl
-      setStatus('mailto')
-      setFeedback('Opening your default email client with the validated message pre-filled.')
-    } else {
-      setStatus('mailto')
-      setFeedback(
-        'Form validated! Add VITE_CONTACT_EMAIL (or update contactEmail in src/data/profile.ts) to activate the mailto target, or connect via LinkedIn directly.',
-      )
-    }
+    const mailtoUrl = `mailto:${encodeURIComponent(PROFILE.contactEmail)}?subject=${encodeURIComponent(
+      form.subject,
+    )}&body=${encodeURIComponent(
+      `Hi Ronak,\n\n${form.message}\n\nBest,\n${form.name} (${form.email})`,
+    )}`
+    window.location.href = mailtoUrl
+    setStatus('mailto')
+    setFeedback(`Opening your email app addressed to ${PROFILE.contactEmail}.`)
   }
 
   return (
-    <section id="contact" className="section-divider py-24 sm:py-28">
-      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Left info column */}
-          <div className="lg:col-span-5">
-            <SectionHeading
-              index="07"
-              eyebrow="Contact"
-              title="Let's Connect."
-              description="Open to internship opportunities, technical conversations, and learning collaborations in software development, cybersecurity, and AI security."
-            />
+    <section id="contact" className="bg-[var(--bg)] pb-24 sm:pb-28">
+      <div className="container-noir">
+        <ChapterHeader
+          index="06"
+          label="THE NEXT CHAPTER"
+          rightMeta="LET'S MAKE IT MATTER"
+        />
 
-            {/* Copy Email Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={VIEWPORT_ONCE}
-              transition={{ duration: 0.45, ease: EASE_PREMIUM }}
-              className="surface-card mt-8 rounded-2xl p-5"
+        {/* Monumental Reference Closing CTA */}
+        <div>
+          <span className="mono-label inline-flex items-center gap-2 text-[var(--ink-secondary)]">
+            <span className="inline-block h-[6px] w-[6px] rounded-full bg-[var(--accent)]" />
+            <span>OPEN TO INTERNSHIP OPPORTUNITIES</span>
+          </span>
+
+          <h2 className="serif-title mt-6 text-[clamp(3.3rem,7vw,6.8rem)] leading-[0.98] text-[var(--ink)]">
+            Something great
+            <br />
+            starts with <em className="font-normal italic text-[var(--accent)]">a hello.</em>
+          </h2>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <a
+              href={`mailto:${PROFILE.contactEmail}`}
+              className="editorial-link font-display text-2xl sm:text-3xl"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
-                  <Mail className="h-3.5 w-3.5 text-[var(--accent)]" />
-                  Direct Email
-                </span>
-                {!hasConfiguredEmail && (
-                  <span className="rounded-full bg-[var(--warning-soft)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--warning)]">
-                    Placeholder
-                  </span>
-                )}
-              </div>
+              <span>Let&apos;s connect</span>
+              <ArrowUpRight className="h-5 w-5" />
+            </a>
+            <p className="max-w-md text-sm leading-relaxed text-[var(--muted)]">
+              Internships, software engineering projects, cybersecurity &amp; AI security
+              conversations. If our worlds overlap, I&apos;d love to hear from you.
+            </p>
+          </div>
+        </div>
 
+        {/* Clean Contact Details + Validated Form Split */}
+        <div className="mt-14 grid gap-10 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-5">
+            <div className="rounded-2xl border border-[var(--line)] bg-[#080808] p-5">
+              <p className="mono-label inline-flex items-center gap-2 text-[var(--muted)]">
+                <Mail className="h-3.5 w-3.5 text-[var(--accent)]" />
+                DIRECT EMAIL
+              </p>
               <div className="mt-3 flex items-center justify-between gap-3">
-                <p className="truncate font-mono text-sm font-medium text-[var(--ink)]">
-                  {displayedEmail}
-                </p>
+                <a
+                  href={`mailto:${PROFILE.contactEmail}`}
+                  className="truncate font-mono text-sm text-[var(--ink)] hover:text-[var(--accent)]"
+                >
+                  {PROFILE.contactEmail}
+                </a>
                 <button
                   type="button"
-                  onClick={handleCopyEmail}
-                  aria-label="Copy email address"
-                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)] px-3 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  onClick={() => handleCopy(PROFILE.contactEmail, 'Email')}
+                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[var(--line)] px-3 font-mono text-[10px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                 >
-                  {copied ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-[var(--success)]" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" />
-                      <span>Copy</span>
-                    </>
-                  )}
+                  {copiedEmail ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                  <span>{copiedEmail ? 'COPIED' : 'COPY'}</span>
                 </button>
               </div>
-              {!hasConfiguredEmail && (
-                <p className="mt-2.5 text-xs text-[var(--ink-muted)]">
-                  Replace this placeholder by setting <code className="text-[var(--ink)]">contactEmail</code> in{' '}
-                  <code className="text-[var(--ink)]">src/data/profile.ts</code> or{' '}
-                  <code className="text-[var(--ink)]">VITE_CONTACT_EMAIL</code>.
-                </p>
-              )}
-            </motion.div>
-
-            {/* Phone & Location Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={VIEWPORT_ONCE}
-              transition={{ duration: 0.45, delay: 0.06, ease: EASE_PREMIUM }}
-              className="surface-card mt-4 grid gap-4 rounded-2xl p-5 sm:grid-cols-2"
-            >
-              <div>
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
-                  <Phone className="h-3.5 w-3.5 text-[var(--accent)]" />
-                  Phone
-                </span>
-                <div className="mt-1.5 flex items-center gap-2">
-                  <a
-                    href={PROFILE.phoneHref}
-                    className="font-mono text-sm font-medium text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
-                  >
-                    {PROFILE.phone}
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleCopyPhone}
-                    aria-label="Copy phone number"
-                    className="rounded-md border border-[var(--line)] p-1 text-[var(--ink-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-                  >
-                    <Copy className="h-3 w-3" />
-                  </button>
-                </div>
-              </div>
-              <div>
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
-                  <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
-                  Location
-                </span>
-                <p className="mt-1.5 text-sm font-medium text-[var(--ink)]">{PROFILE.location}</p>
-                <p className="text-xs text-[var(--ink-muted)]">College: {PROFILE.collegeLocation}</p>
-              </div>
-            </motion.div>
-
-            {/* Quick social & vCard rows */}
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  downloadVCard()
-                  showToast('Saved Ronak_Thakur.vcf contact card')
-                }}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--ink)] px-4 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90"
-              >
-                <UserPlus className="h-4 w-4" />
-                <span>Save vCard</span>
-              </button>
-              <a
-                href={PROFILE.profiles.linkedin.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-              >
-                <LinkedInIcon className="h-4 w-4" />
-                <span>LinkedIn</span>
-              </a>
-              <a
-                href={PROFILE.profiles.github.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-              >
-                <GitHubIcon className="h-4 w-4" />
-                <span>GitHub</span>
-              </a>
-              <a
-                href={PROFILE.profiles.leetcode.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-              >
-                <LeetCodeIcon className="h-4 w-4" />
-                <span>LeetCode</span>
-              </a>
             </div>
+
+            <div className="rounded-2xl border border-[var(--line)] bg-[#080808] p-5">
+              <p className="mono-label inline-flex items-center gap-2 text-[var(--muted)]">
+                <Phone className="h-3.5 w-3.5 text-[var(--accent)]" />
+                PHONE · {PROFILE.location.toUpperCase()}
+              </p>
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <a
+                  href={PROFILE.phoneHref}
+                  className="font-mono text-sm text-[var(--ink)] hover:text-[var(--accent)]"
+                >
+                  {PROFILE.phone}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(PROFILE.phone, 'Phone number')}
+                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-[var(--line)] px-3 font-mono text-[10px] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                >
+                  <Copy className="h-3 w-3" />
+                  <span>COPY</span>
+                </button>
+              </div>
+              <p className="mt-2 text-xs text-[var(--muted)]">
+                Studying at JIIT, {PROFILE.collegeLocation}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                downloadVCard()
+                showToast('Saved Ronak_Thakur.vcf contact card')
+              }}
+              className="pill-cta h-11 w-full text-xs font-semibold uppercase tracking-[0.12em]"
+            >
+              <UserPlus className="h-4 w-4" />
+              <span>Save Contact Card (.vcf)</span>
+            </button>
           </div>
 
-          {/* Right validated form column */}
-          <motion.form
+          {/* Validated Form */}
+          <form
             onSubmit={handleSubmit}
             noValidate
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={VIEWPORT_ONCE}
-            transition={{ duration: 0.5, ease: EASE_PREMIUM }}
-            className="surface-card rounded-3xl p-6 sm:p-8 lg:col-span-7"
+            className="rounded-2xl border border-[var(--line)] bg-[#080808] p-6 sm:p-8 lg:col-span-7"
           >
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <label
-                  htmlFor="contact-name"
-                  className="mb-1.5 block text-xs font-semibold tracking-wide text-[var(--ink-secondary)]"
-                >
-                  Name
+                <label htmlFor="contact-name" className="mono-label mb-2 block text-[var(--muted)]">
+                  NAME
                 </label>
                 <input
                   id="contact-name"
                   type="text"
                   value={form.name}
                   onChange={(e) => {
-                    setForm((prev) => ({ ...prev, name: e.target.value }))
-                    if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }))
+                    setForm((p) => ({ ...p, name: e.target.value }))
+                    if (errors.name) setErrors((p) => ({ ...p, name: undefined }))
                   }}
                   placeholder="Your name"
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                  className={`h-11 w-full rounded-xl border bg-[var(--bg)] px-3.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none ${
-                    errors.name ? 'border-rose-500/80' : 'border-[var(--line)]'
+                  className={`h-11 w-full border-b bg-transparent px-1 text-sm text-[var(--ink)] placeholder:text-white/25 focus:border-[var(--accent)] focus:outline-none ${
+                    errors.name ? 'border-rose-500' : 'border-[var(--line-strong)]'
                   }`}
                 />
                 {errors.name && (
-                  <p id="contact-name-error" role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+                  <p id="contact-name-error" role="alert" className="mt-1.5 text-xs text-rose-400">
                     {errors.name}
                   </p>
                 )}
               </div>
 
               <div>
-                <label
-                  htmlFor="contact-email"
-                  className="mb-1.5 block text-xs font-semibold tracking-wide text-[var(--ink-secondary)]"
-                >
-                  Email
+                <label htmlFor="contact-email" className="mono-label mb-2 block text-[var(--muted)]">
+                  EMAIL
                 </label>
                 <input
                   id="contact-email"
                   type="email"
                   value={form.email}
                   onChange={(e) => {
-                    setForm((prev) => ({ ...prev, email: e.target.value }))
-                    if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }))
+                    setForm((p) => ({ ...p, email: e.target.value }))
+                    if (errors.email) setErrors((p) => ({ ...p, email: undefined }))
                   }}
                   placeholder="you@company.com"
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                  className={`h-11 w-full rounded-xl border bg-[var(--bg)] px-3.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none ${
-                    errors.email ? 'border-rose-500/80' : 'border-[var(--line)]'
+                  className={`h-11 w-full border-b bg-transparent px-1 text-sm text-[var(--ink)] placeholder:text-white/25 focus:border-[var(--accent)] focus:outline-none ${
+                    errors.email ? 'border-rose-500' : 'border-[var(--line-strong)]'
                   }`}
                 />
                 {errors.email && (
-                  <p id="contact-email-error" role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+                  <p id="contact-email-error" role="alert" className="mt-1.5 text-xs text-rose-400">
                     {errors.email}
                   </p>
                 )}
@@ -344,94 +243,80 @@ export function ContactSection() {
             </div>
 
             <div className="mt-5">
-              <label
-                htmlFor="contact-subject"
-                className="mb-1.5 block text-xs font-semibold tracking-wide text-[var(--ink-secondary)]"
-              >
-                Subject
+              <label htmlFor="contact-subject" className="mono-label mb-2 block text-[var(--muted)]">
+                SUBJECT
               </label>
               <input
                 id="contact-subject"
                 type="text"
                 value={form.subject}
                 onChange={(e) => {
-                  setForm((prev) => ({ ...prev, subject: e.target.value }))
-                  if (errors.subject) setErrors((prev) => ({ ...prev, subject: undefined }))
+                  setForm((p) => ({ ...p, subject: e.target.value }))
+                  if (errors.subject) setErrors((p) => ({ ...p, subject: undefined }))
                 }}
-                placeholder="Internship opportunity / Project collaboration"
+                placeholder="Internship opportunity / Collaboration"
                 aria-invalid={Boolean(errors.subject)}
                 aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
-                className={`h-11 w-full rounded-xl border bg-[var(--bg)] px-3.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none ${
-                  errors.subject ? 'border-rose-500/80' : 'border-[var(--line)]'
+                className={`h-11 w-full border-b bg-transparent px-1 text-sm text-[var(--ink)] placeholder:text-white/25 focus:border-[var(--accent)] focus:outline-none ${
+                  errors.subject ? 'border-rose-500' : 'border-[var(--line-strong)]'
                 }`}
               />
               {errors.subject && (
-                <p id="contact-subject-error" role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+                <p id="contact-subject-error" role="alert" className="mt-1.5 text-xs text-rose-400">
                   {errors.subject}
                 </p>
               )}
             </div>
 
             <div className="mt-5">
-              <label
-                htmlFor="contact-message"
-                className="mb-1.5 block text-xs font-semibold tracking-wide text-[var(--ink-secondary)]"
-              >
-                Message
+              <label htmlFor="contact-message" className="mono-label mb-2 block text-[var(--muted)]">
+                MESSAGE
               </label>
               <textarea
                 id="contact-message"
-                rows={5}
+                rows={4}
                 value={form.message}
                 onChange={(e) => {
-                  setForm((prev) => ({ ...prev, message: e.target.value }))
-                  if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }))
+                  setForm((p) => ({ ...p, message: e.target.value }))
+                  if (errors.message) setErrors((p) => ({ ...p, message: undefined }))
                 }}
                 placeholder="Tell me about the role, project, or question..."
                 aria-invalid={Boolean(errors.message)}
                 aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                className={`w-full resize-y rounded-xl border bg-[var(--bg)] px-3.5 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none ${
-                  errors.message ? 'border-rose-500/80' : 'border-[var(--line)]'
+                className={`w-full resize-y border-b bg-transparent px-1 py-2 text-sm text-[var(--ink)] placeholder:text-white/25 focus:border-[var(--accent)] focus:outline-none ${
+                  errors.message ? 'border-rose-500' : 'border-[var(--line-strong)]'
                 }`}
               />
               {errors.message && (
-                <p id="contact-message-error" role="alert" className="mt-1.5 text-xs text-rose-600 dark:text-rose-400">
+                <p id="contact-message-error" role="alert" className="mt-1.5 text-xs text-rose-400">
                   {errors.message}
                 </p>
               )}
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-              <p className="font-mono text-[11px] text-[var(--ink-muted)]">
-                {PROFILE.contactEndpoint
-                  ? 'Connected via configured endpoint'
-                  : 'Uses mailto fallback until endpoint is configured'}
-              </p>
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
+              <span className="mono-label text-[var(--muted)]">
+                {PROFILE.contactEndpoint ? 'DIRECT ENDPOINT READY' : 'OPENS MAILTO FALLBACK'}
+              </span>
               <button
                 type="submit"
                 disabled={status === 'submitting'}
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-semibold text-white transition-all hover:bg-[var(--accent-hover)] disabled:opacity-60"
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--ink)] px-6 text-xs font-semibold uppercase tracking-[0.12em] text-[#030303] transition-colors hover:bg-[var(--accent)] disabled:opacity-60"
               >
-                <Send className="h-4 w-4" />
-                <span>{status === 'submitting' ? 'Sending…' : 'Send Message'}</span>
+                <Send className="h-3.5 w-3.5" />
+                <span>{status === 'submitting' ? 'Sending...' : 'Send Message'}</span>
               </button>
             </div>
 
             {feedback && (
-              <div
+              <p
                 role="status"
-                className={`mt-5 rounded-xl border px-4 py-3 text-sm ${
-                  status === 'sent'
-                    ? 'border-emerald-500/30 bg-[var(--success-soft)] text-[var(--success)]'
-                    : status === 'error'
-                      ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-300'
-                      : 'border-[var(--line)] bg-[var(--surface-subtle)] text-[var(--ink-secondary)]'
-                }`}
+                className="mt-5 rounded-xl border border-[var(--line)] bg-white/[0.04] px-4 py-3 text-xs text-[var(--ink-secondary)]"
               >
                 {feedback}
-              </div>
+              </p>
             )}
-          </motion.form>
+          </form>
         </div>
       </div>
     </section>

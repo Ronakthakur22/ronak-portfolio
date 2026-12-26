@@ -4,27 +4,22 @@ import {
   Compass,
   FileText,
   FolderGit2,
-  Moon,
   Search,
   Shield,
   Sparkles,
-  Sun,
   Terminal,
   UserPlus,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { NAV_ITEMS, PROFILE } from '../data/profile'
+import { PROFILE } from '../data/profile'
 import { PROJECTS } from '../data/projects'
-import type { ThemeMode } from '../hooks/useTheme'
 import { downloadVCard } from '../utils/vcard'
 import { useToast } from '../hooks/useToast'
 
 interface CommandPaletteProps {
   open: boolean
   onClose: () => void
-  theme: ThemeMode
-  onToggleTheme: () => void
   onOpenBrief: () => void
   onToggleMode: () => void
 }
@@ -42,8 +37,6 @@ interface PaletteAction {
 export function CommandPalette({
   open,
   onClose,
-  theme,
-  onToggleTheme,
   onOpenBrief,
   onToggleMode,
 }: CommandPaletteProps) {
@@ -91,7 +84,7 @@ export function CommandPalette({
         label: 'Open Interactive AI Security Lab',
         subtitle: 'Test prompt-injection guardrails & PII redaction',
         icon: Shield,
-        perform: () => goToSection('security-lab'),
+        perform: () => goToSection('labs'),
       },
       {
         id: 'vcard',
@@ -106,11 +99,11 @@ export function CommandPalette({
         },
       },
       {
-        id: 'mode',
+        id: 'motion',
         group: 'Actions',
-        label: 'Toggle Recruiter / Engineer View',
-        subtitle: 'Switch between overview and module-path depth (Shortcut: M)',
-        icon: Compass,
+        label: 'Toggle Live Motion & Smooth Scroll',
+        subtitle: 'Turn animations and Lenis scrolling ON/OFF (Shortcut: M)',
+        icon: Sparkles,
         perform: () => {
           onToggleMode()
           handleClose()
@@ -122,18 +115,7 @@ export function CommandPalette({
         label: 'Open Interactive Terminal',
         subtitle: 'Run commands like skills, projects, leetcode',
         icon: Terminal,
-        perform: () => goToSection('terminal'),
-      },
-      {
-        id: 'theme',
-        group: 'Actions',
-        label: theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode',
-        subtitle: 'Persists in localStorage (Shortcut: T)',
-        icon: theme === 'light' ? Moon : Sun,
-        perform: () => {
-          onToggleTheme()
-          handleClose()
-        },
+        perform: () => goToSection('labs'),
       },
       {
         id: 'resume',
@@ -149,7 +131,17 @@ export function CommandPalette({
       },
     ]
 
-    const sections: PaletteAction[] = NAV_ITEMS.map((item) => ({
+    const sections: PaletteAction[] = [
+      { id: 'home', label: 'Home' },
+      { id: 'about', label: 'About' },
+      { id: 'projects', label: 'Selected Work' },
+      { id: 'skills', label: 'How I Think & Work' },
+      { id: 'achievements', label: 'Numbers & LeetCode' },
+      { id: 'labs', label: 'Interactive Labs' },
+      { id: 'journey', label: 'Journey' },
+      { id: 'resume', label: 'Curriculum Vitae' },
+      { id: 'contact', label: 'Contact' },
+    ].map((item) => ({
       id: `nav-${item.id}`,
       group: 'Navigation',
       label: `Go to ${item.label}`,
@@ -210,7 +202,7 @@ export function CommandPalette({
     ]
 
     return [...quick, ...sections, ...projects, ...profiles]
-  }, [theme, goToSection, navigate, handleClose, onToggleTheme, onOpenBrief, onToggleMode, showToast])
+  }, [goToSection, navigate, handleClose, onOpenBrief, onToggleMode, showToast])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()

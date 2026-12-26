@@ -10,8 +10,7 @@ interface KeyboardShortcutsModalProps {
 const SHORTCUTS = [
   { keys: ['Ctrl', 'K'], label: 'Open Command Palette (⌘K on Mac)' },
   { keys: ['B'], label: 'Open 30-Second Recruiter Brief' },
-  { keys: ['T'], label: 'Toggle Light / Dark theme' },
-  { keys: ['M'], label: 'Switch Recruiter / Engineer view mode' },
+  { keys: ['M'], label: 'Toggle MOTION ON / OFF & smooth scroll' },
   { keys: ['?'], label: 'Toggle this shortcuts guide' },
   { keys: ['Esc'], label: 'Close any open modal or palette' },
 ]

@@ -177,7 +177,7 @@ export function RecruiterBriefModal({ open, onClose }: RecruiterBriefModalProps)
               <button
                 type="button"
                 onClick={handleCopySummary}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-hover)]"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-[#030303] transition-colors hover:bg-[var(--accent-hover)]"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copied ? 'Copied Summary' : 'Copy Summary'}</span>
