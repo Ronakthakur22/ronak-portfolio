@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ronakthakur22.github.io/ronak-portfolio/sitemap.xml
